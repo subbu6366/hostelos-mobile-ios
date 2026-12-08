@@ -8,8 +8,10 @@ jobs:
     runs-on: macos-latest
 
     env:
-      # Replace with the exact EXPO_PUBLIC_API_URL from your .env file
       EXPO_PUBLIC_API_URL: https://api-hostelos.genignitetechnologies.in
+      APP_ENV: production
+      NODE_ENV: production
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
