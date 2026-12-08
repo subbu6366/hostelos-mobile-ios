@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { api, errMsg } from '../../api/client';
 import { Screen } from '../../components/Screen';
@@ -7,12 +7,20 @@ import { useFetch } from '../../hooks/useFetch';
 import { usePolling } from '../../hooks/usePolling';
 import { useUI } from '../../store/ui';
 import { fmtDate, inr, toPaise } from '../../utils/currency';
+import { ExportButtons } from '../../components/ExportButtons';
+import { DateRangeFilter } from '../../components/DateRangeFilter';
+import { useAuth } from '../../store/auth';
+import { exportRange, invoiceInRange, useDateRange } from '../../utils/dateRange';
 
 export default function Billing() {
   const toast = useUI((s) => s.toast);
   const sum = useFetch<any>('/billing/summary');
   const inv = useFetch<any>('/billing/invoices');
   usePolling(() => { inv.reload(); sum.reload(); }, 30000); // live while the app is in the foreground
+  // Normally this month's invoices; only the organization owner can widen / change the range.
+  const dr = useDateRange('month', useAuth((s) => s.user?.role) === 'OWNER');
+  const allInvoices: any[] = inv.data?.items || [];
+  const invoices = useMemo(() => allInvoices.filter((r) => invoiceInRange(r, dr.bounds)), [allInvoices, dr.bounds]);
   const [pay, setPay] = useState<any>(null);
   const [amt, setAmt] = useState('');
   const [method, setMethod] = useState('CASH');
@@ -28,7 +36,9 @@ export default function Billing() {
   return (
     <Screen title="Billing & dues" sub="Invoices, payments and reconciliation, in rupees." onRefresh={refresh} refreshing={inv.refreshing || sum.refreshing} action={<Button variant="spark" icon="Zap" title={`Generate ${month} invoices`} onPress={() => void generate()} />}>
       {sum.data && <MetricCards items={[{ label: 'Outstanding', value: inr(sum.data.duePaise), hint: `${sum.data.openInvoices} invoices`, tone: 'spark' }, { label: 'Collected this month', value: inr(sum.data.collectedThisMonthPaise) }]} />}
-      {inv.loading ? <SkeletonList /> : inv.error ? <LoadError msg={inv.error} onRetry={inv.reload} /> : !(inv.data?.items || []).length ? <Empty text="No invoices yet. Generate this month’s rent run." /> : (inv.data.items as any[]).map((r) => (
+      <DateRangeFilter value={dr.range} onChange={dr.setRange} canPick={dr.canPick} defaultPreset={dr.defaultPreset} shown={invoices.length} total={allInvoices.length} />
+      <ExportButtons label="Export" request={async (format) => (await api.post('/billing/invoices/export-link', { format, ...exportRange(dr.bounds) })).data.url} />
+      {inv.loading ? <SkeletonList /> : inv.error ? <LoadError msg={inv.error} onRetry={inv.reload} /> : !invoices.length ? <Empty text={allInvoices.length ? 'No invoices in this date range.' : 'No invoices yet. Generate this month’s rent run.'} /> : invoices.map((r) => (
         <Card key={r._id} style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <View style={{ flex: 1 }}>
@@ -42,7 +52,10 @@ export default function Billing() {
             <Text variant="small" tone="muted">Paid <Text variant="small" weight="bold">{inr(r.paidPaise)}</Text></Text>
             <Text variant="small" tone="muted">Due {fmtDate(r.dueDate)}</Text>
           </View>
-          {r.status !== 'PAID' && <Button size="sm" variant="ghost" icon="HandCoins" title="Record payment" onPress={() => { setPay(r); setAmt(String((r.totalPaise - r.paidPaise) / 100)); }} style={{ alignSelf: 'flex-start' }} />}
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <ExportButtons formats={['pdf']} label="Invoice" request={async () => (await api.post(`/billing/invoices/${r._id}/export-link`, {})).data.url} />
+            {r.status !== 'PAID' && <Button size="sm" variant="ghost" icon="HandCoins" title="Record payment" onPress={() => { setPay(r); setAmt(String((r.totalPaise - r.paidPaise) / 100)); }} />}
+          </View>
         </Card>
       ))}
       <Sheet open={!!pay} title={`Record payment · ${pay?.number}`} onClose={() => setPay(null)}>

@@ -1,3 +1,4 @@
+import { DocGallery } from '../../components/ResidentDocs';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { api, errMsg } from '../../api/client';
@@ -142,6 +143,7 @@ export default function BedMatrix() {
             <KV k="Admission status" v={occupant.admission.status} />
             <KV k="Added to room" v={fmtDateTime(occupant.admission.joinedOn || occupant.admission.checkInAt || occupant.admission.createdAt)} />
             <KV k="Check-in" v={occupant.admission.checkInAt ? fmtDateTime(occupant.admission.checkInAt) : 'Not checked in yet'} />
+            <DocGallery photo={{ data: occupant.photoData, path: occupant.photoPath, url: occupant.photoUrl }} documents={occupant.documents || []} hiddenNote={occupant.documentsHidden} />
           </View>
         )}
       </Sheet>

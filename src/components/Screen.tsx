@@ -1,10 +1,11 @@
 import React, { ReactNode, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleProp, View, ViewStyle } from 'react-native';
+import { Pressable, RefreshControl, StyleProp, View, ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { colors } from '../theme';
 import { useNotifications } from '../store/notifications';
 import { LogoMark } from './Logo';
+import { FormScroll, KeyboardAware } from './KeyboardAware';
 import { NotificationsSheet } from './NotificationsSheet';
 import { PropertySwitcher } from './PropertySwitcher';
 import { Icon, PageHeader, Text, Toaster } from './ui';
@@ -28,8 +29,8 @@ export function AppBar({ bar }: { bar: Bar }) {
         <Pressable onPress={() => setOpen(true)} hitSlop={10} accessibilityLabel="Notifications" style={{ padding: 8 }}>
           <Icon name="Bell" size={22} color={colors.slate[600]} />
           {unread > 0 && (
-            <View style={{ position: 'absolute', right: 2, top: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.spark[500], alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
-              <Text variant="tiny" weight="bold" style={{ color: colors.slate[900], fontSize: 10, lineHeight: 13 }}>{unread > 9 ? '9+' : unread}</Text>
+            <View style={{ position: 'absolute', right: 2, top: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.danger[500], alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+              <Text variant="tiny" weight="bold" style={{ color: colors.white, fontSize: 10, lineHeight: 13 }}>{unread > 9 ? '9+' : unread}</Text>
             </View>
           )}
         </Pressable>
@@ -49,21 +50,22 @@ export function Screen({ title, sub, action, children, onRefresh, refreshing, sc
       <SafeAreaView edges={['top']} style={{ backgroundColor: colors.white }}>
         <AppBar bar={bar} />
       </SafeAreaView>
+      <KeyboardAware>
       {scroll ? (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
+        <FormScroll
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.brand[700]} colors={[colors.brand[700]]} /> : undefined}
           contentContainerStyle={[{ padding: 16, paddingBottom: 28 + insets.bottom, gap: 14 }, contentStyle]}
         >
           {header}
           {children}
-        </ScrollView>
+        </FormScroll>
       ) : (
         <View style={[{ flex: 1, padding: 16, paddingBottom: 12 + insets.bottom }, contentStyle]}>
           {header}
           {children}
         </View>
       )}
+      </KeyboardAware>
       <Toaster />
     </View>
   );

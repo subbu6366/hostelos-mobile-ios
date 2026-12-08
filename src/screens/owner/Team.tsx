@@ -69,9 +69,9 @@ export default function Team() {
           {ROLES.map((r) => {
             const on = f.role === r;
             return (
-              <Pressable key={r} onPress={() => setF({ ...f, role: r })} style={{ padding: 12, borderRadius: 14, borderWidth: 1, borderColor: on ? colors.brand[700] : colors.slate[200], backgroundColor: on ? colors.brand[700] : colors.white }}>
-                <Text variant="body" weight="bold" style={{ color: on ? colors.white : colors.slate[900] }}>{ROLE_LABEL[r]}</Text>
-                <Text variant="tiny" style={{ color: on ? colors.brand[100] : colors.slate[500] }}>{BLURB[r]}</Text>
+              <Pressable key={r} onPress={() => setF({ ...f, role: r })} style={{ padding: 12, borderRadius: 14, borderWidth: 1, borderColor: on ? colors.brand[500] : colors.slate[200], backgroundColor: on ? colors.brand[100] : colors.white }}>
+                <Text variant="body" weight="bold" style={{ color: colors.slate[900] }}>{ROLE_LABEL[r]}</Text>
+                <Text variant="tiny" style={{ color: on ? colors.brand[800] : colors.slate[500] }}>{BLURB[r]}</Text>
               </Pressable>
             );
           })}

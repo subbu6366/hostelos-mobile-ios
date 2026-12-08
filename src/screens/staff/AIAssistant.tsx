@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, errMsg } from '../../api/client';
 import { Screen } from '../../components/Screen';
@@ -8,8 +8,8 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { useUI } from '../../store/ui';
 import { colors, fonts, radius } from '../../theme';
 
-interface Msg { who: 'me' | 'ai'; text: string; actions?: { summary: string; actionToken: string }[] }
-const IDEAS = { all: ['How full are we?', 'Open complaints by priority', 'Pending leave requests'], fin: ['Total dues outstanding', 'Collections this month'] };
+interface Msg { who: 'me' | 'ai'; text: string; err?: boolean; actions?: { summary: string; actionToken: string }[] }
+const IDEAS = { all: ['How full are we?', 'Open complaints by priority', 'Pending leave requests'], fin: ['Total dues outstanding', 'Who has overdue rent?', 'Collections this month'] };
 
 export default function AIAssistant() {
   const { can } = usePermissions();
@@ -25,8 +25,10 @@ export default function AIAssistant() {
   const ask = async (text: string) => {
     if (!text.trim() || busy) return;
     setMsgs((m) => [...m, { who: 'me', text }]); setQ(''); setBusy(true);
-    try { const { data } = await api.post('/ai/ask', { prompt: text }); setMsgs((m) => [...m, { who: 'ai', text: data.answer, actions: data.actions }]); }
-    catch (ex) { setMsgs((m) => [...m, { who: 'ai', text: errMsg(ex) }]); }
+    try {
+      const history = msgs.filter((m) => !m.err).slice(-8).map((m) => ({ role: m.who === 'me' ? 'user' : 'model', text: m.text }));
+      const { data } = await api.post('/ai/ask', { prompt: text, history }); setMsgs((m) => [...m, { who: 'ai', text: data.answer, actions: data.actions }]); }
+    catch (ex) { setMsgs((m) => [...m, { who: 'ai', text: errMsg(ex), err: true }]); }
     finally { setBusy(false); }
   };
   const confirm = async () => { try { const r = await api.post('/ai/confirm', { actionToken: act.actionToken }); toast(r.data.message); setAct(null); } catch (ex) { toast(errMsg(ex), 'warn'); } };
@@ -34,19 +36,19 @@ export default function AIAssistant() {
 
   return (
     <Screen title="AI assistant" sub="It only sees what your role can see, and never changes anything without your confirmation." scroll={false} contentStyle={{ paddingBottom: 0 }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 56 : 0}>
+      <View style={{ flex: 1 }}>
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ gap: 10, paddingBottom: 12, flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           {!msgs.length && (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 24 }}>
-              <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: colors.brand[700], alignItems: 'center', justifyContent: 'center' }}><Icon name="Sparkles" size={28} color={colors.spark[300]} /></View>
+              <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: colors.brand[400], alignItems: 'center', justifyContent: 'center' }}><Icon name="Sparkles" size={28} color={colors.slate[900]} /></View>
               <Text variant="h3">What would you like to know?</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>{ideas.map((i) => <Button key={i} size="sm" variant="ghost" title={i} onPress={() => void ask(i)} />)}</View>
             </View>
           )}
           {msgs.map((m, i) => (
             <View key={i} style={{ alignItems: m.who === 'me' ? 'flex-end' : 'flex-start' }}>
-              <View style={{ maxWidth: '88%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: m.who === 'me' ? colors.brand[700] : colors.slate[100] }}>
-                <Text variant="small" style={{ color: m.who === 'me' ? colors.white : colors.slate[800] }} selectable>{m.text}</Text>
+              <View style={{ maxWidth: '88%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: m.who === 'me' ? colors.brand[300] : colors.slate[100] }}>
+                <Text variant="small" style={{ color: colors.slate[900] }} selectable>{m.text}</Text>
                 {m.actions?.map((a) => (
                   <View key={a.actionToken} style={{ marginTop: 10, backgroundColor: colors.white, borderRadius: 14, padding: 12, borderWidth: 1.5, borderColor: colors.spark[400], gap: 6 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="ShieldCheck" size={14} color={colors.spark[700]} /><Text variant="tiny" weight="bold" tone="sparkDark">Needs your approval</Text></View>
@@ -61,11 +63,11 @@ export default function AIAssistant() {
         </ScrollView>
         <View style={{ flexDirection: 'row', gap: 8, paddingTop: 10, paddingBottom: 10 + insets.bottom, borderTopWidth: 1, borderTopColor: colors.slate[100] }}>
           <TextInput value={q} onChangeText={setQ} maxLength={500} placeholder="Ask about occupancy, dues, complaints…" placeholderTextColor={colors.slate[400]} onSubmitEditing={() => void ask(q)} returnKeyType="send" style={{ flex: 1, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: 1, borderColor: colors.slate[200], paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: colors.slate[900], fontFamily: fonts.body }} />
-          <Pressable onPress={() => void ask(q)} disabled={busy || !q.trim()} accessibilityLabel="Send" style={{ width: 48, borderRadius: radius.md, backgroundColor: colors.brand[700], alignItems: 'center', justifyContent: 'center', opacity: busy || !q.trim() ? 0.5 : 1 }}>
-            <Icon name="Send" size={18} color={colors.white} />
+          <Pressable onPress={() => void ask(q)} disabled={busy || !q.trim()} accessibilityLabel="Send" style={{ width: 48, borderRadius: radius.md, backgroundColor: colors.brand[400], alignItems: 'center', justifyContent: 'center', opacity: busy || !q.trim() ? 0.5 : 1 }}>
+            <Icon name="Send" size={18} color={colors.slate[900]} />
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </View>
       <ConfirmSheet open={!!act} title="Confirm this action" body={act?.summary || ''} confirmLabel="Yes, do it" onConfirm={() => void confirm()} onClose={() => setAct(null)} />
     </Screen>
   );

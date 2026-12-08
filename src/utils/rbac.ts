@@ -10,4 +10,6 @@ const PERMS: Record<Role, string[]> = {
   RESIDENT: ['self'],
 };
 export const can = (role: Role | undefined, ...mods: string[]) => !!role && mods.some((m) => PERMS[role].includes('*') || PERMS[role].includes(m));
+// Premium-only features (mirrors backend/services/plans.js). The server enforces; this only draws the locks.
+export const FEATURE_LABEL: Record<string, string> = { ai_assistant: 'AI Assistant', whatsapp_automation: 'WhatsApp notification automation', staff_management: 'Staff management (Warden, Accountant, Staff)' };
 export const ROLE_LABEL: Record<Role, string> = { OWNER: 'Owner', MANAGER: 'Manager', ACCOUNTANT: 'Accountant', WARDEN: 'Warden', RECEPTIONIST: 'Receptionist', MAINTENANCE: 'Maintenance', RESIDENT: 'Resident' };

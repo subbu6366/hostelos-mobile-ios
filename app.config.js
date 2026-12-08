@@ -16,7 +16,9 @@ module.exports = {
       supportsTablet: true,
       infoPlist: {
         NSCameraUsageDescription:
-          'HostelOS uses the camera to scan resident and visitor QR passes at the gate.',
+          'HostelOS uses the camera to scan QR passes at the gate and to capture student photos and ID proofs during admission.',
+        NSPhotoLibraryUsageDescription:
+          'HostelOS lets you choose a hostel logo or ID document image from your photos.',
 
         ...(IS_PROD
           ? {}
@@ -32,7 +34,7 @@ module.exports = {
       package: 'com.genignite.hostelos',
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#4338ca',
+        backgroundColor: '#f07a14',
       },
       permissions: ['CAMERA'],
     },
@@ -45,7 +47,7 @@ module.exports = {
         {
           image: './assets/splash-icon.png',
           imageWidth: 200,
-          backgroundColor: '#3730a3',
+          backgroundColor: '#b9500a',
         },
       ],
 
@@ -53,7 +55,15 @@ module.exports = {
         'expo-camera',
         {
           cameraPermission:
-            'HostelOS uses the camera to scan resident and visitor QR passes at the gate.',
+            'HostelOS uses the camera to scan QR passes at the gate and to capture student photos and ID proofs during admission.',
+        },
+      ],
+
+      [
+        'expo-image-picker',
+        {
+          photosPermission: 'HostelOS lets you choose a hostel logo or ID document image from your photos.',
+          cameraPermission: 'HostelOS uses the camera to capture student photos and ID proofs during admission.',
         },
       ],
 

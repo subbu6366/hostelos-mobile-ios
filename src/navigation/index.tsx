@@ -10,6 +10,7 @@ import { useNotifications } from '../store/notifications';
 import { usePlatformAdmin } from '../store/platformAdmin';
 import { colors, fonts } from '../theme';
 import { navFor } from './nav';
+import { UpgradeSheet } from '../components/UpgradeSheet';
 import { navigationRef } from './ref';
 
 import Login from '../screens/auth/Login';
@@ -19,7 +20,6 @@ import ForgotPassword from '../screens/auth/ForgotPassword';
 import Onboarding from '../screens/auth/Onboarding';
 import PlatformAdminLogin from '../screens/auth/PlatformAdminLogin';
 import PlatformAdminForgotPassword from '../screens/auth/PlatformAdminForgotPassword';
-import ServerSettings from '../screens/auth/ServerSettings';
 import OfflineScreen from '../screens/auth/OfflineScreen';
 
 import Dashboard from '../screens/staff/Dashboard';
@@ -42,7 +42,17 @@ import Account from '../screens/shared/Account';
 import ResidentHome from '../screens/resident/Home';
 import QrPass from '../screens/resident/QrPass';
 import Requests from '../screens/resident/Requests';
-import PlatformAdminDashboard from '../screens/platform/PlatformAdminDashboard';
+import ResidentProfile from '../screens/resident/Profile';
+import PlatformOverviewScreen from '../screens/platform/PlatformOverviewScreen';
+import PlatformRequestsScreen from '../screens/platform/PlatformRequestsScreen';
+import PlatformOrganizationsScreen from '../screens/platform/PlatformOrganizationsScreen';
+import PlatformOrganizationDetailScreen from '../screens/platform/PlatformOrganizationDetailScreen';
+import PlatformInvoicesScreen from '../screens/platform/PlatformInvoicesScreen';
+import PlatformMoreScreen from '../screens/platform/PlatformMoreScreen';
+import PlatformPaymentsScreen from '../screens/platform/PlatformPaymentsScreen';
+import PlatformNotificationsScreen from '../screens/platform/PlatformNotificationsScreen';
+import PlatformPricingScreen from '../screens/platform/PlatformPricingScreen';
+import { usePlatformData } from '../store/platformData';
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -72,6 +82,22 @@ function StaffTabs() {
     </Tabs.Navigator>
   );
 }
+/** Super-admin: bottom tabs for the daily pages, "More" opens the rest. Data is loaded once and polled here. */
+function PlatformTabs() {
+  const toProvision = usePlatformData((d) => d.requests.filter((r) => r.status === 'PAYMENT_VERIFIED').length + d.propertyRequests.filter((r) => r.status === 'PAYMENT_VERIFIED').length);
+  const unread = usePlatformData((d) => d.unread);
+  useEffect(() => { void usePlatformData.getState().load(); return () => usePlatformData.getState().reset(); }, []);
+  usePolling(() => { void usePlatformData.getState().load(false); }, 30000);
+  return (
+    <Tabs.Navigator screenOptions={tabOptions({ Overview: 'LayoutDashboard', Requests: 'UserPlus', Organizations: 'Landmark', Invoices: 'FileText', More: 'LayoutGrid' })}>
+      <Tabs.Screen name="Overview" component={PlatformOverviewScreen} />
+      <Tabs.Screen name="Requests" component={PlatformRequestsScreen} options={{ tabBarBadge: toProvision || undefined }} />
+      <Tabs.Screen name="Organizations" component={PlatformOrganizationsScreen} />
+      <Tabs.Screen name="Invoices" component={PlatformInvoicesScreen} />
+      <Tabs.Screen name="More" component={PlatformMoreScreen} options={{ tabBarBadge: unread || undefined }} />
+    </Tabs.Navigator>
+  );
+}
 function ResidentTabs() {
   return (
     <Tabs.Navigator screenOptions={tabOptions({ Home: 'House', Pass: 'QrCode', Requests: 'MessageSquarePlus', Account: 'UserRound' })}>
@@ -92,7 +118,6 @@ const authScreens = (
     <Stack.Screen name="Onboarding" component={Onboarding} />
     <Stack.Screen name="PlatformAdminLogin" component={PlatformAdminLogin} />
     <Stack.Screen name="PlatformAdminForgotPassword" component={PlatformAdminForgotPassword} />
-    <Stack.Screen name="ServerSettings" component={ServerSettings} />
   </>
 );
 
@@ -116,22 +141,28 @@ export default function RootNavigator() {
   return (
     <NavigationContainer ref={navigationRef} theme={theme} linking={linking}>
       {user && <NotificationsPoller />}
+      {staffRole && <UpgradeSheet />}
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         {user ? (
           user.role === 'RESIDENT' ? (
             <>
               <Stack.Screen name="ResidentTabs" component={ResidentTabs} />
-              <Stack.Screen name="ServerSettings" component={ServerSettings} />
-            </>
+              <Stack.Screen name="ResidentProfile" component={ResidentProfile} />
+                      </>
           ) : (
             <>
               <Stack.Screen name="StaffTabs" component={StaffTabs} />
               {navFor(staffRole).map((n) => <Stack.Screen key={n.screen} name={n.screen} component={MODULES[n.screen]} />)}
-              <Stack.Screen name="ServerSettings" component={ServerSettings} />
-            </>
+                      </>
           )
         ) : platformToken ? (
-          <Stack.Screen name="PlatformAdmin" component={PlatformAdminDashboard} />
+          <>
+            <Stack.Screen name="PlatformTabs" component={PlatformTabs} />
+            <Stack.Screen name="PlatformOrganizationDetail" component={PlatformOrganizationDetailScreen} />
+            <Stack.Screen name="PlatformPayments" component={PlatformPaymentsScreen} />
+            <Stack.Screen name="PlatformNotifications" component={PlatformNotificationsScreen} />
+            <Stack.Screen name="PlatformPricing" component={PlatformPricingScreen} />
+          </>
         ) : authScreens}
       </Stack.Navigator>
     </NavigationContainer>

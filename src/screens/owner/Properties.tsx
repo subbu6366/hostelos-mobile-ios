@@ -5,10 +5,12 @@ import { Screen } from '../../components/Screen';
 import { Badge, Button, Card, ErrorBanner, Field, Icon, IconTile, Skeleton, Text } from '../../components/ui';
 import { useFetch } from '../../hooks/useFetch';
 import { CheckoutDismissed, openCheckout } from '../../payments/razorpay';
+import { syncAfterCheckout } from '../../payments/sync';
 import { useAuth } from '../../store/auth';
 import { useUI } from '../../store/ui';
 import { colors } from '../../theme';
 import { inr2 } from '../../utils/currency';
+import { UpgradeBanner } from '../../components/UpgradeBanner';
 
 type PropertyRequest = { _id: string; propertyName: string; city?: string; address?: string; amountPaise: number; status: string; createdAt: string };
 type Order = { requestId: string; orderId: string; amountPaise: number; currency: string; keyId: string; ownerName: string; ownerEmail: string };
@@ -33,7 +35,13 @@ export default function Properties() {
         toast(res.message || 'Property payment verified.', res.verified ? 'ok' : 'warn');
       } catch (e) { setError(errMsg(e)); }
     } catch (e: any) {
-      if (!(e instanceof CheckoutDismissed)) setError(e?.message || 'Could not start payment.');
+      if (e instanceof CheckoutDismissed) {
+        void syncAfterCheckout(async () => {
+          const { data } = await api.get('/platform/owner/property-requests'); // server re-checks Razorpay on this call
+          requests.reload();
+          return !(data.items || []).some((i: any) => i.status === 'PENDING_PAYMENT');
+        });
+      } else setError(e?.message || 'Could not start payment.');
     } finally { setBusy(''); requests.reload(); }
   };
 
@@ -55,6 +63,7 @@ export default function Properties() {
   return (
     <Screen title="Properties" sub="View your organization’s properties and request another from the platform team." onRefresh={refresh} refreshing={refreshing}
       action={user?.role === 'OWNER' ? <Button icon="Plus" title="Request property" onPress={() => { setRequestOpen((o) => !o); setError(''); }} /> : undefined}>
+      <UpgradeBanner />
       {requestOpen && (
         <Card style={{ gap: 14 }}>
           <Text variant="h3">Request an additional property</Text>

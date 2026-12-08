@@ -1,7 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-
-const KEY = 'hostelos.serverUrl';
 
 /** Accepts "192.168.1.5:5000", "http://host:5000/", "https://api.x.com/api/v1" and returns the bare origin. */
 export function normalizeOrigin(input: string): string {
@@ -10,23 +7,7 @@ export function normalizeOrigin(input: string): string {
   return u;
 }
 
-export const defaultOrigin = (): string => normalizeOrigin(((Constants.expoConfig?.extra as any)?.apiUrl as string) || 'http://localhost:5000');
-
-let origin = defaultOrigin();
+/** The server address is fixed at build time (EXPO_PUBLIC_API_URL / app.config.js). Users cannot change it in the app. */
+const origin = normalizeOrigin(((Constants.expoConfig?.extra as any)?.apiUrl as string) || 'http://localhost:5000');
 export const getOrigin = () => origin;
 export const getApiBase = () => `${origin}/api/v1`;
-
-export async function loadServerUrl() {
-  try {
-    const saved = await AsyncStorage.getItem(KEY);
-    if (saved) origin = normalizeOrigin(saved);
-  } catch { /* keep default */ }
-}
-export async function saveServerUrl(url: string) {
-  origin = normalizeOrigin(url);
-  await AsyncStorage.setItem(KEY, origin);
-}
-export async function resetServerUrl() {
-  origin = defaultOrigin();
-  await AsyncStorage.removeItem(KEY);
-}

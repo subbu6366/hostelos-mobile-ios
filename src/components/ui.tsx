@@ -1,12 +1,13 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleProp,
-  StyleSheet, Text as RNText, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle,
+  ActivityIndicator, Alert, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleProp,
+  StyleSheet, Text as RNText, TextInput, TextInputProps, TextProps, TextStyle, useWindowDimensions, View, ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Icons from 'lucide-react-native';
 import { colors, fonts, radius, shadow } from '../theme';
 import { useUI } from '../store/ui';
+import { FormScroll, KeyboardAware, useKeyboardOverlap, useScrollIntoView } from './KeyboardAware';
 
 /* ───────────── Icon (lucide, same icon set as the website) ───────────── */
 export function Icon({ name, size = 18, color = colors.slate[600], strokeWidth = 2 }: { name: string; size?: number; color?: string; strokeWidth?: number }) {
@@ -21,7 +22,7 @@ const SIZES: Record<Variant, { fontSize: number; lineHeight: number; font: keyof
   display: { fontSize: 40, lineHeight: 44, font: 'display' },
   h1: { fontSize: 26, lineHeight: 30, font: 'display' },
   h2: { fontSize: 21, lineHeight: 26, font: 'displayMd' },
-  h3: { fontSize: 17, lineHeight: 22, font: 'displayMd' },
+  h3: { fontSize: 17, lineHeight: 22, font: 'displaySm' },
   body: { fontSize: 15, lineHeight: 21, font: 'body' },
   small: { fontSize: 13, lineHeight: 18, font: 'body' },
   tiny: { fontSize: 11, lineHeight: 15, font: 'medium' },
@@ -30,14 +31,21 @@ const SIZES: Record<Variant, { fontSize: number; lineHeight: number; font: keyof
 };
 const TONES: Record<Tone, string> = {
   default: colors.slate[900], muted: colors.slate[500], brand: colors.brand[700], spark: colors.spark[600],
-  white: colors.white, brandLight: colors.brand[200], sparkDark: colors.spark[800],
+  white: colors.white, brandLight: colors.brand[200], sparkDark: colors.danger[800], // 'sparkDark' is the error/attention text colour: red
 };
 export function Text({ variant = 'body', tone = 'default', weight, style, children, ...rest }: TextProps & { variant?: Variant; tone?: Tone; weight?: 'medium' | 'semibold' | 'bold' }) {
   const v = SIZES[variant];
-  const family = weight ? fonts[weight] : fonts[v.font];
+  const isHeading =
+    variant === 'display' ||
+    variant === 'h1' ||
+    variant === 'h2' ||
+    variant === 'h3';
+  const family = isHeading ? fonts[v.font] : weight ? fonts[weight] : fonts[v.font];
   const base: TextStyle = { fontSize: v.fontSize, lineHeight: v.lineHeight, color: TONES[tone], fontFamily: family };
+  if (variant === 'display') base.letterSpacing = -1.2; else if (variant === 'h1') base.letterSpacing = -0.7; else if (variant === 'h2') base.letterSpacing = -0.4; else if (variant === 'h3') base.letterSpacing = -0.2;
   if (variant === 'mono') base.fontFamily = Platform.OS === 'ios' ? 'Menlo' : 'monospace';
-  if (!family && (variant === 'display' || variant === 'h1' || variant === 'h2' || variant === 'h3')) base.fontWeight = '800';
+  if (!family && (variant === 'display' || variant === 'h1')) base.fontWeight = '700';
+  else if (!family && (variant === 'h2' || variant === 'h3')) base.fontWeight = '600';
   return <RNText {...rest} style={[base, style]}>{children}</RNText>;
 }
 
@@ -50,10 +58,10 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', icon,
 }) {
   const isDisabled = disabled || loading;
   const palette = {
-    primary: { bg: colors.brand[700], fg: colors.white, border: colors.brand[700] },
-    spark: { bg: colors.spark[500], fg: colors.slate[900], border: colors.spark[500] },
+    primary: { bg: colors.brand[600], fg: colors.white, border: colors.brand[600] },
+    spark: { bg: colors.spark[600], fg: colors.white, border: colors.spark[600] },
     ghost: { bg: colors.white, fg: colors.brand[800], border: colors.slate[200] },
-    danger: { bg: colors.white, fg: colors.spark[800], border: colors.spark[300] },
+    danger: { bg: colors.white, fg: colors.danger[800], border: colors.danger[300] },
   }[variant];
   const sm = size === 'sm';
   return (
@@ -99,7 +107,7 @@ export const statusBadge = (s: string) => {
 
 export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.spark[400], alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.brand[400], alignItems: 'center', justifyContent: 'center' }}>
       <Text variant="h3" style={{ color: colors.slate[900], fontSize: size * 0.45 }}>{name?.[0]?.toUpperCase() || '?'}</Text>
     </View>
   );
@@ -132,7 +140,7 @@ export const SkeletonList = ({ count = 4, height = 72 }: { count?: number; heigh
 export function ErrorBanner({ msg }: { msg?: string }) {
   if (!msg) return null;
   return (
-    <View accessibilityRole="alert" style={{ backgroundColor: colors.spark[100], borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10 }}>
+    <View accessibilityRole="alert" style={{ backgroundColor: colors.danger[100], borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10 }}>
       <Text variant="small" weight="medium" tone="sparkDark">{msg}</Text>
     </View>
   );
@@ -195,15 +203,17 @@ export function MetricCards({ items }: { items: Metric[] }) {
 export function Field({ label, hint, error, secure, style, lines, ...rest }: TextInputProps & { label?: string; hint?: string; error?: string; secure?: boolean; lines?: number }) {
   const [show, setShow] = useState(false);
   const [focus, setFocus] = useState(false);
+  const wrap = useRef<View>(null);
+  const scrollIntoView = useScrollIntoView();
   return (
-    <View style={[{ gap: 6 }, style]}>
+    <View ref={wrap} collapsable={false} style={[{ gap: 6 }, style]}>
       {!!label && <Text variant="label" style={{ color: colors.slate[700] }}>{label}</Text>}
       <View style={{ justifyContent: 'center' }}>
         <TextInput
           placeholderTextColor={colors.slate[400]}
           {...rest}
           secureTextEntry={secure && !show}
-          onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
+          onFocus={(e) => { setFocus(true); scrollIntoView?.(wrap.current); rest.onFocus?.(e); }}
           onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
           style={[{
             backgroundColor: colors.white, borderRadius: radius.md, borderWidth: focus ? 2 : 1, borderColor: focus ? colors.brand[600] : colors.slate[200],
@@ -281,36 +291,43 @@ export function Select({ label, value, options, onChange, placeholder = 'Select�
 /* ───────────── Bottom sheet (replaces the web modal) ───────────── */
 export function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <KeyboardAware style={{ justifyContent: 'flex-end' }}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(15,23,42,0.5)' }]} onPress={onClose} accessibilityLabel="Close" />
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <View style={{ backgroundColor: colors.white, borderTopLeftRadius: radius.xl + 4, borderTopRightRadius: radius.xl + 4, maxHeight: '90%', paddingTop: 18, paddingHorizontal: 20 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-              <Text variant="h2" style={{ flex: 1, paddingRight: 12 }} numberOfLines={2}>{title}</Text>
-              <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close dialog" style={{ padding: 6, borderRadius: 10, backgroundColor: colors.slate[100] }}>
-                <Icon name="X" size={18} color={colors.slate[600]} />
-              </Pressable>
-            </View>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 12) + 12, gap: 14 }}>
-              {children}
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
+        <SheetBody title={title} onClose={onClose} maxH={height - insets.top - 12} bottomInset={insets.bottom}>{children}</SheetBody>
         <Toaster />
-      </View>
+      </KeyboardAware>
     </Modal>
   );
 }
 
-export function ConfirmSheet({ open, title, body, confirmLabel, onConfirm, onClose, busy }: { open: boolean; title: string; body: ReactNode; confirmLabel: string; onConfirm: () => void; onClose: () => void; busy?: boolean }) {
+/** Sheet content. Its max height shrinks while the keyboard is open so the form stays scrollable above it. */
+function SheetBody({ title, onClose, maxH, bottomInset, children }: { title: string; onClose: () => void; maxH: number; bottomInset: number; children: ReactNode }) {
+  const kb = useKeyboardOverlap();
+  return (
+    <View style={{ backgroundColor: colors.white, borderTopLeftRadius: radius.xl + 4, borderTopRightRadius: radius.xl + 4, maxHeight: Math.min(maxH * 0.9, maxH - kb), paddingTop: 18, paddingHorizontal: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+        <Text variant="h2" style={{ flex: 1, paddingRight: 12 }} numberOfLines={2}>{title}</Text>
+        <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close dialog" style={{ padding: 6, borderRadius: 10, backgroundColor: colors.slate[100] }}>
+          <Icon name="X" size={18} color={colors.slate[600]} />
+        </Pressable>
+      </View>
+      <FormScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: (kb > 0 ? 16 : Math.max(bottomInset, 12) + 12), gap: 14 }}>
+        {children}
+      </FormScroll>
+    </View>
+  );
+}
+
+export function ConfirmSheet({ open, title, body, confirmLabel, onConfirm, onClose, busy, danger }: { open: boolean; title: string; body: ReactNode; confirmLabel: string; onConfirm: () => void; onClose: () => void; busy?: boolean; danger?: boolean }) {
   return (
     <Sheet open={open} title={title} onClose={onClose}>
       {typeof body === 'string' ? <Text variant="small" tone="muted">{body}</Text> : body}
       <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end' }}>
         <Button title="Cancel" variant="ghost" onPress={onClose} />
-        <Button title={confirmLabel} loading={busy} onPress={onConfirm} />
+        <Button title={confirmLabel} variant={danger ? 'danger' : 'primary'} loading={busy} onPress={onConfirm} />
       </View>
     </Sheet>
   );
@@ -345,8 +362,8 @@ export function Toaster() {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, top: insets.top + 8, gap: 8, zIndex: 999 }}>
       {toasts.map((t) => (
-        <View key={t.id} style={{ backgroundColor: t.tone === 'warn' ? colors.spark[100] : colors.brand[800], borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...shadow.lift }}>
-          <Text variant="small" weight="semibold" style={{ color: t.tone === 'warn' ? colors.spark[900] : colors.white }}>{t.text}</Text>
+        <View key={t.id} style={{ backgroundColor: t.tone === 'warn' ? colors.danger[100] : colors.slate[800], borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...shadow.lift }}>
+          <Text variant="small" weight="semibold" style={{ color: t.tone === 'warn' ? colors.danger[900] : colors.white }}>{t.text}</Text>
         </View>
       ))}
     </View>

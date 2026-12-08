@@ -67,8 +67,8 @@ export function DateField({ label, value, onChange, min, withTime = false, place
                 onPress={() => { const next = { ...draft, y: view.y, mo: view.mo, d }; setDraft(next); if (!withTime) commit(next); }}
                 style={{ width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' }}
               >
-                <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? colors.brand[700] : 'transparent', borderWidth: isToday && !selected ? 1.5 : 0, borderColor: colors.spark[500], opacity: disabled ? 0.3 : 1 }}>
-                  <Text variant="body" weight={selected ? 'bold' : undefined} style={{ color: selected ? colors.white : colors.slate[900] }}>{d}</Text>
+                <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? colors.brand[400] : 'transparent', borderWidth: isToday && !selected ? 1.5 : 0, borderColor: colors.spark[500], opacity: disabled ? 0.3 : 1 }}>
+                  <Text variant="body" weight={selected ? 'bold' : undefined} style={{ color: colors.slate[900] }}>{d}</Text>
                 </View>
               </Pressable>
             );

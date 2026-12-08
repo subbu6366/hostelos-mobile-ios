@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { api, errMsg, issueMsg } from '../../api/client';
 import { Screen } from '../../components/Screen';
@@ -6,12 +6,18 @@ import { Button, Card, Empty, ErrorBanner, Field, LoadError, Select, Sheet, Skel
 import { useFetch } from '../../hooks/useFetch';
 import { useUI } from '../../store/ui';
 import { fmtDate } from '../../utils/currency';
+import { DateRangeFilter } from '../../components/DateRangeFilter';
+import { useAuth } from '../../store/auth';
+import { inRange, useDateRange } from '../../utils/dateRange';
 
 const STATUSES = ['NEW', 'CONTACTED', 'VISITED', 'CONVERTED', 'LOST'].map((s) => ({ value: s, label: s }));
 
 export default function Enquiries() {
   const toast = useUI((s) => s.toast);
   const { data, loading, error, refreshing, reload } = useFetch<any>('/crm/enquiries');
+  const dr = useDateRange('all', useAuth((s) => s.user?.role) === 'OWNER');
+  const allEnquiries: any[] = data?.items || [];
+  const enquiries = useMemo(() => allEnquiries.filter((r) => inRange(r.createdAt, dr.bounds)), [allEnquiries, dr.bounds]);
   const beds = useFetch<any>('/inventory/beds');
   const [add, setAdd] = useState(false);
   const [hold, setHold] = useState<any>(null);
@@ -39,7 +45,8 @@ export default function Enquiries() {
 
   return (
     <Screen title="Enquiries & holds" sub="Capture leads and hold a bed for 24 hours." onRefresh={reload} refreshing={refreshing} action={<Button icon="Plus" title="New enquiry" onPress={() => { setErr(''); setAdd(true); }} />}>
-      {loading ? <SkeletonList /> : error ? <LoadError msg={error} onRetry={reload} /> : !(data?.items || []).length ? <Empty text="No enquiries yet. Add one when someone calls or walks in." /> : (data.items as any[]).map((r) => (
+      <DateRangeFilter value={dr.range} onChange={dr.setRange} canPick={dr.canPick} defaultPreset={dr.defaultPreset} shown={enquiries.length} total={allEnquiries.length} />
+      {loading ? <SkeletonList /> : error ? <LoadError msg={error} onRetry={reload} /> : !enquiries.length ? <Empty text={allEnquiries.length ? 'No enquiries in this date range.' : 'No enquiries yet. Add one when someone calls or walks in.'} /> : enquiries.map((r) => (
         <Card key={r._id} style={{ gap: 10 }}>
           <View>
             <Text variant="body" weight="bold">{r.name}</Text>

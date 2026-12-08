@@ -7,7 +7,7 @@ import { Text } from './ui';
 export function LogoMark({ size = 32, light = false }: { size?: number; light?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 32 32">
-      <Rect width="32" height="32" rx="9" fill={light ? colors.white : colors.brand[700]} />
+      <Rect width="32" height="32" rx="9" fill={light ? colors.white : colors.brand[400]} />
       <Rect x="6" y="6" width="9" height="9" rx="2.5" fill={light ? colors.brand[700] : colors.white} />
       <Rect x="17" y="6" width="9" height="9" rx="2.5" fill={colors.spark[500]} />
       <Rect x="6" y="17" width="9" height="9" rx="2.5" fill={colors.spark[500]} />

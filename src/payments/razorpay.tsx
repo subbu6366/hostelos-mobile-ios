@@ -36,7 +36,7 @@ const buildHtml = (order: CheckoutOrder) => {
   const options = {
     key: order.key, order_id: order.order_id, amount: order.amount, currency: order.currency || 'INR',
     name: order.name || 'HostelOS', description: order.description || '', prefill: order.prefill || {},
-    theme: { color: '#4338ca' },
+    theme: { color: '#f07a14' },
   };
   const json = JSON.stringify(options).replace(/</g, '\\u003c');
   return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>

@@ -32,10 +32,10 @@ export default function Scanner() {
       <Card style={{ gap: 10 }}>
         <Text variant="h3">Recent scans</Text>
         {!log.length ? <Text variant="small" tone="muted" style={{ textAlign: 'center', paddingVertical: 24 }}>Scans will show up here.</Text> : log.map((l, i) => (
-          <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 14, backgroundColor: l.ok ? colors.brand[50] : colors.spark[100] }}>
-            <Icon name={l.ok ? 'CircleCheck' : 'CircleAlert'} size={18} color={l.ok ? colors.brand[800] : colors.spark[800]} />
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 14, backgroundColor: l.ok ? colors.brand[50] : colors.danger[100] }}>
+            <Icon name={l.ok ? 'CircleCheck' : 'CircleAlert'} size={18} color={l.ok ? colors.brand[800] : colors.danger[800]} />
             <View style={{ flex: 1 }}>
-              <Text variant="small" weight="semibold" style={{ color: l.ok ? colors.brand[900] : colors.spark[900] }}>{l.text}</Text>
+              <Text variant="small" weight="semibold" style={{ color: l.ok ? colors.brand[900] : colors.danger[900] }}>{l.text}</Text>
               <Text variant="tiny" tone="muted">{fmtTime(l.at)}</Text>
             </View>
           </View>

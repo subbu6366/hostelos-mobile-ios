@@ -2,6 +2,7 @@ import axios, { AxiosError } from 'axios';
 import { Platform } from 'react-native';
 import { getApiBase } from '../config';
 import { useAuth } from '../store/auth';
+import { useUpgrade } from '../store/upgrade';
 import { tokenStore } from './tokens';
 
 /**
@@ -16,7 +17,7 @@ export const CLIENT_HEADERS = { 'X-Client': 'mobile', 'User-Agent': UA };
 export const api = axios.create({ timeout: 20000 });
 
 api.interceptors.request.use((cfg) => {
-  cfg.baseURL = getApiBase(); // read on every call so "Server settings" changes apply immediately
+  cfg.baseURL = getApiBase();
   cfg.headers['X-Client'] = 'mobile';
   cfg.headers['User-Agent'] = UA;
   const { accessToken, propertyId } = useAuth.getState();
@@ -60,6 +61,8 @@ api.interceptors.response.use((r) => r, async (err: AxiosError & { config: any }
   const cfg = err.config;
   // Credential endpoints must not trigger a refresh loop; /auth/sessions etc. (authenticated) should.
   const isAuthCall = NO_REFRESH.some((p) => cfg?.url?.startsWith(p));
+  const body = err.response?.data as any;
+  if (err.response?.status === 403 && body?.code === 'PLAN_UPGRADE_REQUIRED') { useAuth.getState().lockFeature(body.feature); useUpgrade.getState().show(body.feature); }
   if (err.response?.status === 401 && cfg && !cfg._retry && !isAuthCall) {
     cfg._retry = true;
     const token = await refreshSession();
@@ -81,7 +84,12 @@ export async function logout() {
   useAuth.getState().clear();
 }
 
-export const NETWORK_MSG = 'Cannot reach the server. Check your internet connection and the server address.';
-export const errMsg = (e: any) => e?.response?.data?.error || (e?.response ? 'Something went wrong. Please try again.' : NETWORK_MSG);
+export const NETWORK_MSG = 'Cannot reach the server. Check your internet connection and try again.';
+export const errMsg = (e: any) => {
+  const message = e?.response?.data?.error;
+  if (typeof message === 'string' && message.trim()) return message;
+  if (e?.response?.status >= 500) return 'The server could not complete this request. Check the invoice status before trying payment again, or contact the hostel administrator.';
+  return e?.response ? 'Something went wrong. Please try again.' : NETWORK_MSG;
+};
 /** Prefer the first field-level validation message from the API (Zod issues) */
 export const issueMsg = (e: any) => e?.response?.data?.issues?.[0]?.message || errMsg(e);

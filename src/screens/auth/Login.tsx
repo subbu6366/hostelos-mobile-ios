@@ -4,6 +4,7 @@ import { api, errMsg, startSession } from '../../api/client';
 import { AuthFrame, AuthTitle, LinkText } from '../../components/AuthFrame';
 import { Button, Card, ErrorBanner, Field, Text } from '../../components/ui';
 import { CheckoutDismissed, openCheckout } from '../../payments/razorpay';
+import { syncAfterCheckout } from '../../payments/sync';
 import { inr2 } from '../../utils/currency';
 import { fmtDate } from '../../utils/currency';
 import { colors } from '../../theme';
@@ -68,7 +69,14 @@ export default function Login({ navigation }: any) {
         if (!(await pollRecoveryStatus(recovery.token))) setErr('Payment is being confirmed. Use “Check payment status” in a moment.');
       } else setErr(result.message || 'Payment received. Pay any remaining overdue invoices to restore access.');
     } catch (e: any) {
-      if (!(e instanceof CheckoutDismissed)) setErr(e?.response ? errMsg(e) : e?.message || errMsg(e));
+      if (e instanceof CheckoutDismissed) {
+        void syncAfterCheckout(async () => { // payment may have gone through even though checkout was dismissed
+          const { data } = await api.get('/auth/billing/recovery/status', { headers: recoveryHeaders(recovery.token) });
+          if (await finishLogin(data)) return true;
+          setRecovery((c) => (c ? { ...c, invoices: data.invoices || [] } : c));
+          return false;
+        });
+      } else setErr(e?.response ? errMsg(e) : e?.message || errMsg(e));
     } finally { setBusy(false); }
   };
 
@@ -105,7 +113,7 @@ export default function Login({ navigation }: any) {
   }
 
   return (
-    <AuthFrame onServer={() => navigation.navigate('ServerSettings')}>
+    <AuthFrame>
       <AuthTitle title="Welcome back" sub="Sign in to your hostel workspace." />
       <ErrorBanner msg={err} />
       <Field label="Email" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" value={f.email} onChangeText={(t) => setF({ ...f, email: t })} />

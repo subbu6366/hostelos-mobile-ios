@@ -9,6 +9,8 @@ import { navFor } from '../../navigation/nav';
 import { useAuth } from '../../store/auth';
 import { colors } from '../../theme';
 import { inr } from '../../utils/currency';
+import { BannerCarousel } from '../../components/BannerCarousel';
+import { useBranding } from '../../hooks/useBranding';
 
 function Ring({ pct }: { pct: number }) {
   const r = 52; const c = 2 * Math.PI * r;
@@ -16,7 +18,7 @@ function Ring({ pct }: { pct: number }) {
     <View style={{ width: 140, height: 140, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={140} height={140} viewBox="0 0 140 140" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx="70" cy="70" r={r} stroke={colors.spark[200]} strokeWidth={16} fill="none" />
-        <Circle cx="70" cy="70" r={r} stroke={colors.brand[700]} strokeWidth={16} fill="none" strokeDasharray={`${(pct / 100) * c} ${c}`} strokeLinecap="butt" />
+        <Circle cx="70" cy="70" r={r} stroke={colors.brand[500]} strokeWidth={16} fill="none" strokeDasharray={`${(pct / 100) * c} ${c}`} strokeLinecap="butt" />
       </Svg>
       <Text variant="h1" style={{ fontSize: 30 }}>{pct}%</Text>
     </View>
@@ -26,6 +28,7 @@ function Ring({ pct }: { pct: number }) {
 export default function Dashboard({ navigation }: any) {
   const { can } = usePermissions();
   const user = useAuth((s) => s.user);
+  const brand = useBranding();
   const { data, loading, error, refreshing, reload } = useFetch<any>('/ops/dashboard');
   const bill = useFetch<any>(can('billing') ? '/billing/summary' : null);
   const refresh = () => { reload(); bill.reload(); };
@@ -48,6 +51,7 @@ export default function Dashboard({ navigation }: any) {
   const quick = navFor(user?.role).slice(0, 6);
   return (
     <Screen title={`Good to see you, ${user?.name.split(' ')[0]}`} sub="Here’s how this property is doing right now." onRefresh={refresh} refreshing={refreshing}>
+      {!!brand.name && <BannerCarousel images={brand.images} name={brand.name} />}
       <MetricCards items={m} />
       <Card style={{ alignItems: 'center', gap: 14 }}>
         <Ring pct={pct} />
