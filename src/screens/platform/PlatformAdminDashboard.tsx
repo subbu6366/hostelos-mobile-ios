@@ -7,6 +7,7 @@ import { usePolling } from '../../hooks/usePolling';
 import { usePlatformAdmin } from '../../store/platformAdmin';
 import { colors } from '../../theme';
 import { fmtDate, inr2 } from '../../utils/currency';
+import { APP_NAME } from '../../brand';
 
 type Summary = { organizations: number; properties: number; verifiedRequests: number; dueInvoices: number; duePaise: number; capturedPayments: number; capturedPaise: number };
 type Req = { _id: string; ownerName: string; ownerEmail: string; organizationName: string; propertyName: string; city?: string; address?: string; amountPaise: number; status: string; createdAt: string };
@@ -93,7 +94,7 @@ export default function PlatformAdminDashboard() {
       <SafeAreaView edges={['top']} style={{ backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.slate[200] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text variant="tiny" weight="bold" tone="brand" style={{ letterSpacing: 1.5 }}>HOSTELOS</Text>
+            <Text variant="tiny" weight="bold" tone="brand" style={{ letterSpacing: 1.5 }}>{APP_NAME.toUpperCase()}</Text>
             <Text variant="h2">Platform administration</Text>
             <Text variant="tiny" tone="muted" numberOfLines={1}>{adminEmail}</Text>
           </View>

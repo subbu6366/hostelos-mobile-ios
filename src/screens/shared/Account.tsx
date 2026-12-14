@@ -23,7 +23,7 @@ function HostelBranding() {
     setBusy(true);
     let ok = 0; let reason = '';
     for (const a of res.assets.slice(0, left)) {
-      try { await uploadFile('/org/banners', { uri: a.uri, name: a.fileName || `hostel-${Date.now()}-${ok}.jpg`, type: a.mimeType || 'image/jpeg' }); ok += 1; }
+      try { await uploadFile('/org/banners', { uri: a.uri, name: a.fileName || `hostel-${Date.now()}-${ok}.jpg`, type: a.mimeType || 'image/jpeg' }, {}, target().headers); ok += 1; }
       catch (e) { reason ||= errMsg(e); }
     }
     setBusy(false);
@@ -31,12 +31,13 @@ function HostelBranding() {
     if (reason) toast(reason, 'warn');
     brand.reload();
   };
-  const remove = async (id: string) => { setBusy(true); try { await api.delete(`/org/banners/${encodeURIComponent(id)}`); toast('Picture removed'); brand.reload(); } catch (e) { toast(errMsg(e), 'warn'); } finally { setBusy(false); } };
-  const removeAll = async () => { setBusy(true); try { await api.delete('/org/banners'); toast('All pictures removed'); brand.reload(); } catch (e) { toast(errMsg(e), 'warn'); } finally { setBusy(false); } };
+  const target = () => ({ headers: { 'x-property-id': brand.propertyId } }); // the property whose pictures are on screen
+  const remove = async (id: string) => { setBusy(true); try { await api.delete(`/org/banners/${encodeURIComponent(id)}`, target()); toast('Picture removed'); brand.reload(); } catch (e) { toast(errMsg(e), 'warn'); } finally { setBusy(false); } };
+  const removeAll = async () => { setBusy(true); try { await api.delete('/org/banners', target()); toast('All pictures removed'); brand.reload(); } catch (e) { toast(errMsg(e), 'warn'); } finally { setBusy(false); } };
   return (
     <Card style={{ gap: 12 }}>
       <Text variant="h3">Hostel branding</Text>
-      <Text variant="small" tone="muted">Add one or more pictures. They slide as a carousel at the top of your dashboard, with your hostel name.</Text>
+      <Text variant="small" tone="muted">Add one or more pictures. They slide as a carousel on this property’s dashboard. Switch property at the top to manage another one’s pictures.</Text>
       {brand.images.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {brand.images.map((im, k) => (
@@ -52,7 +53,7 @@ function HostelBranding() {
         <Text variant="h3" numberOfLines={1}>{brand.name || 'Your hostel'}</Text>
         <Text variant="tiny" tone="muted">{brand.images.length} of {brand.maxImages} pictures</Text>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          <Button size="sm" icon="ImagePlus" title={brand.images.length ? 'Add more pictures' : 'Add pictures'} loading={busy} disabled={!left} onPress={() => void add()} />
+          <Button size="sm" icon="ImagePlus" title={brand.images.length ? 'Add more pictures' : 'Add pictures'} loading={busy} disabled={!left || !brand.propertyId} onPress={() => void add()} />
           {brand.images.length > 1 && <Button size="sm" variant="ghost" icon="Trash2" title="Remove all" disabled={busy} onPress={() => void removeAll()} />}
         </View>
       </View>

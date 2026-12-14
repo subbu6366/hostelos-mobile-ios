@@ -17,6 +17,7 @@ import { BannerCarousel } from '../../components/BannerCarousel';
 import { useResidentPay } from '../../payments/useResidentPay';
 import { colors } from '../../theme';
 import { fmtDate, inr } from '../../utils/currency';
+import { APP_NAME } from '../../brand';
 
 export default function ResidentHome() {
   const { data, loading, error, refreshing, reload } = useFetch<any>('/me/summary');
@@ -38,7 +39,7 @@ export default function ResidentHome() {
   const open = data.invoices.filter((i: any) => ['ISSUED', 'PARTIAL'].includes(i.status));
   return (
     <Screen bar="resident" onRefresh={reload} refreshing={refreshing}>
-      {!!brand.name && <BannerCarousel images={brand.images} name={brand.name} />}
+      {!!brand.name && <BannerCarousel key={brand.propertyId} images={brand.images} name={brand.name} sub={brand.organizationName || 'Your hostel'} />}
       <Pressable onPress={() => setDetails(true)} accessibilityRole="button" accessibilityLabel="Open your details" style={({ pressed }) => ({ backgroundColor: colors.brand[200], borderRadius: 28, padding: 22, overflow: 'hidden', opacity: pressed ? 0.94 : 1 })}>
         <View style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.55)' }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -85,7 +86,7 @@ export default function ResidentHome() {
       </Sheet>
       <Sheet open={agr} title="Your agreement" onClose={() => setAgr(false)}>
         <View style={{ backgroundColor: colors.slate[50], borderRadius: 16, padding: 14 }}><Text variant="small" selectable>{data.agreement?.snapshot}</Text></View>
-        <Button title="Share / save a copy" icon="Share2" variant="ghost" onPress={() => void Share.share({ message: data.agreement?.snapshot || '', title: 'HostelOS agreement' })} />
+        <Button title="Share / save a copy" icon="Share2" variant="ghost" onPress={() => void Share.share({ message: data.agreement?.snapshot || '', title: `${APP_NAME} agreement` })} />
       </Sheet>
     </Screen>
   );

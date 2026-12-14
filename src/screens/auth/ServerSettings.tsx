@@ -3,6 +3,7 @@ import axios from 'axios';
 import { AuthFrame, AuthTitle, LinkText } from '../../components/AuthFrame';
 import { Button, ErrorBanner, Field, InfoBanner, Text } from '../../components/ui';
 import { defaultOrigin, getOrigin, normalizeOrigin, resetServerUrl, saveServerUrl } from '../../config';
+import { APP_NAME } from '../../brand';
 
 /** Lets you point the app at your PC (USB `adb reverse`, Wi-Fi LAN IP) or production without rebuilding. */
 export default function ServerSettings({ navigation }: any) {
@@ -19,7 +20,7 @@ export default function ServerSettings({ navigation }: any) {
   };
   const onTest = async () => {
     setBusy(true); setErr(''); setMsg('');
-    try { await test(url); setMsg('Connected. The HostelOS API is reachable.'); }
+    try { await test(url); setMsg(`Connected. The ${APP_NAME} API is reachable.`); }
     catch { setErr('Could not reach the server. Check the address, that the backend is running, and that your phone can reach it (see README: USB / Wi-Fi).'); }
     finally { setBusy(false); }
   };
@@ -33,7 +34,7 @@ export default function ServerSettings({ navigation }: any) {
 
   return (
     <AuthFrame hero={false}>
-      <AuthTitle title="Server settings" sub="Where the app finds your HostelOS backend." />
+      <AuthTitle title="Server settings" sub={`Where the app finds your ${APP_NAME} backend.`} />
       <ErrorBanner msg={err} />
       <InfoBanner msg={msg} />
       <Field label="Server address" value={url} onChangeText={setUrl} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="http://localhost:5000" />

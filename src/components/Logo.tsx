@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { colors } from '../theme';
 import { Text } from './ui';
+import { APP_NAME } from '../brand';
 
 export function LogoMark({ size = 32, light = false }: { size?: number; light?: boolean }) {
   return (
@@ -20,7 +21,7 @@ export function Logo({ light = false, size = 32 }: { light?: boolean; size?: num
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <LogoMark size={size} light={light} />
-      <Text variant="h2" style={{ color: light ? colors.white : colors.slate[900], fontSize: size * 0.7 }}>HostelOS</Text>
+      <Text variant="h2" style={{ color: light ? colors.white : colors.slate[900], fontSize: size * 0.7 }}>{APP_NAME}</Text>
     </View>
   );
 }

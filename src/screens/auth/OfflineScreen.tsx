@@ -5,6 +5,7 @@ import { bootstrap } from '../../boot';
 import { logout } from '../../api/client';
 import { platformLogout } from '../../api/platform';
 import { useAuth } from '../../store/auth';
+import { APP_NAME } from '../../brand';
 
 /** Shown when a saved login exists but the server can't be reached at launch. The login is kept, not discarded. */
 export default function OfflineScreen() {
@@ -19,7 +20,7 @@ export default function OfflineScreen() {
   const forget = async () => { await Promise.allSettled([logout(), platformLogout()]); useAuth.getState().setReady('ok'); };
   return (
     <AuthFrame>
-      <AuthTitle title="Can’t reach HostelOS" sub="Your session is saved. Check your internet connection, then try again." />
+      <AuthTitle title={`Can’t reach ${APP_NAME}`} sub="Your session is saved. Check your internet connection, then try again." />
       <ErrorBanner msg={err} />
       <Button title="Try again" icon="RefreshCw" loading={busy} onPress={() => void retry()} />
       <Button title="Sign out and start over" variant="ghost" onPress={() => void forget()} />

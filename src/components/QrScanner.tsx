@@ -3,6 +3,7 @@ import { Linking, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { colors } from '../theme';
 import { Button, Card, Skeleton, Text } from './ui';
+import { APP_NAME } from '../brand';
 
 /** Native camera QR scanner (replaces html5-qrcode used on the website). */
 export function QrScanner({ active, onScan }: { active: boolean; onScan: (text: string) => void }) {
@@ -14,7 +15,7 @@ export function QrScanner({ active, onScan }: { active: boolean; onScan: (text: 
     return (
       <Card style={{ gap: 12, alignItems: 'center' }}>
         <Text variant="h3">Camera access needed</Text>
-        <Text variant="small" tone="muted" style={{ textAlign: 'center' }}>HostelOS needs the camera to scan resident and visitor passes at the gate.</Text>
+        <Text variant="small" tone="muted" style={{ textAlign: 'center' }}>{APP_NAME} needs the camera to scan resident and visitor passes at the gate.</Text>
         {perm.canAskAgain ? <Button title="Allow camera" onPress={() => void request()} /> : <Button title="Open settings" variant="ghost" onPress={() => void Linking.openSettings()} />}
       </Card>
     );

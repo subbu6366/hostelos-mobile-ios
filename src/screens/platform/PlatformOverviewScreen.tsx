@@ -5,6 +5,7 @@ import { Card, Icon, IconTile, SkeletonList, Text } from '../../components/ui';
 import { usePlatformData } from '../../store/platformData';
 import { colors } from '../../theme';
 import { inr2 } from '../../utils/currency';
+import { APP_NAME } from '../../brand';
 
 export default function PlatformOverviewScreen({ navigation }: any) {
   const { summary, loaded, requests, propertyRequests, invoices, notes } = usePlatformData();
@@ -17,7 +18,7 @@ export default function PlatformOverviewScreen({ navigation }: any) {
     { icon: 'IndianRupee', title: 'Payments', hint: 'Payment ledger', go: () => navigation.navigate('PlatformPayments') },
   ];
   return (
-    <PlatformPage title="Overview" sub="Everything that needs your attention across HostelOS.">
+    <PlatformPage title="Overview" sub={`Everything that needs your attention across ${APP_NAME}.`}>
       {!summary && !loaded ? <SkeletonList count={3} height={80} /> : null}
       {summary && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

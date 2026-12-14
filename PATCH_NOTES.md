@@ -1,4 +1,4 @@
-# HostelOS mobile updates
+# GenStayX mobile updates
 
 - Hostel branding cards now fill the full available width using a responsive landscape frame and cover crop.
 - Branding image picker uses a landscape 16:7 crop.
@@ -12,3 +12,9 @@
 - Student Home: tap the top card for a details sheet (profile + recent paid payments); invoices have date-range filter and PDF / CSV export.
 - Student Account: tap the profile card to open the Profile screen (back arrow in the app bar, read-only, "Request change" notifies the organization admin).
 - Owner / Super Admin invoice exports respect the selected date range.
+
+## Rebrand
+- Product name changed from HostelOS to GenStayX (technical IDs unchanged).
+
+## Carousel per property
+- Each property has its own dashboard pictures; switching property switches the carousel.

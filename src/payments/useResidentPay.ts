@@ -3,6 +3,7 @@ import { api, errMsg } from '../api/client';
 import { useUI } from '../store/ui';
 import { CheckoutDismissed, openCheckout } from './razorpay';
 import { syncAfterCheckout } from './sync';
+import { APP_NAME } from '../brand';
 
 // Server computes the amount and creates the order; the app only opens checkout, then asks the server to verify.
 export function useResidentPay(onPaid: () => void) {
@@ -12,7 +13,7 @@ export function useResidentPay(onPaid: () => void) {
     setBusy(true);
     try {
       const { data: o } = await api.post('/me/pay/order', { invoice_ids: invoiceIds });
-      const resp = await openCheckout({ key: o.keyId, order_id: o.orderId, amount: o.amountPaise, currency: 'INR', name: o.merchantName || 'HostelOS', description: 'Hostel fees', prefill: { name: o.name, email: o.email } });
+      const resp = await openCheckout({ key: o.keyId, order_id: o.orderId, amount: o.amountPaise, currency: 'INR', name: o.merchantName || APP_NAME, description: 'Hostel fees', prefill: { name: o.name, email: o.email } });
       try { await api.post('/me/pay/verify', resp); toast('Payment received. Receipt on its way.'); onPaid(); }
       catch (e) { toast(errMsg(e), 'warn'); }
     } catch (e: any) {

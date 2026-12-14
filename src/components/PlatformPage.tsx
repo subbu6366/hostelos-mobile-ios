@@ -6,6 +6,7 @@ import { usePlatformData } from '../store/platformData';
 import { colors } from '../theme';
 import { FormScroll, KeyboardAware } from './KeyboardAware';
 import { ErrorBanner, Icon, PageHeader, Text, Toaster } from './ui';
+import { APP_NAME } from '../brand';
 
 /** Common frame for every super-admin screen: header, pull-to-refresh, keyboard-safe scrolling, shared error banner. */
 export function PlatformPage({ title, sub, action, back, children }: { title: string; sub?: string; action?: ReactNode; back?: boolean; children: ReactNode }) {
@@ -25,7 +26,7 @@ export function PlatformPage({ title, sub, action, back, children }: { title: st
             </Pressable>
           ) : null}
           <View style={{ flex: 1 }}>
-            <Text variant="tiny" weight="bold" tone="brand" style={{ letterSpacing: 1.5 }}>HOSTELOS · PLATFORM</Text>
+            <Text variant="tiny" weight="bold" tone="brand" style={{ letterSpacing: 1.5 }}>{APP_NAME.toUpperCase()} · PLATFORM</Text>
           </View>
           <Pressable onPress={() => nav.navigate('PlatformNotifications')} hitSlop={10} accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'} style={{ padding: 8, borderRadius: 12, backgroundColor: colors.slate[100] }}>
             <Icon name="Bell" size={22} color={colors.slate[700]} />

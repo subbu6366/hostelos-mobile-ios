@@ -4,6 +4,7 @@ import { getApiBase } from '../config';
 import { useAuth } from '../store/auth';
 import { useUpgrade } from '../store/upgrade';
 import { tokenStore } from './tokens';
+import { APP_NAME } from '../brand';
 
 /**
  * The backend recognises the app through `X-Client: mobile`:
@@ -11,7 +12,7 @@ import { tokenStore } from './tokens';
  *  - /auth/refresh and /auth/logout read the refresh token from the JSON body
  * Everything else (JWT access token, x-property-id, RBAC, tenancy) is identical to the website.
  */
-const UA = `HostelOS Mobile (${Platform.OS} ${String(Platform.Version)})`;
+const UA = `${APP_NAME} Mobile (${Platform.OS} ${String(Platform.Version)})`;
 export const CLIENT_HEADERS = { 'X-Client': 'mobile', 'User-Agent': UA };
 
 export const api = axios.create({ timeout: 20000 });
@@ -22,7 +23,7 @@ api.interceptors.request.use((cfg) => {
   cfg.headers['User-Agent'] = UA;
   const { accessToken, propertyId } = useAuth.getState();
   if (accessToken) cfg.headers.Authorization = `Bearer ${accessToken}`;
-  if (propertyId) cfg.headers['x-property-id'] = propertyId;
+  if (propertyId && !cfg.headers['x-property-id']) cfg.headers['x-property-id'] = propertyId; // a request may pin its own property
   return cfg;
 });
 

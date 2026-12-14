@@ -5,6 +5,7 @@ import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { create } from 'zustand';
 import { colors } from '../theme';
 import { Icon, Text } from '../components/ui';
+import { APP_NAME } from '../brand';
 
 /**
  * Razorpay Standard Checkout inside a WebView.
@@ -35,7 +36,7 @@ const close = () => usePending.setState({ order: null, resolve: undefined, rejec
 const buildHtml = (order: CheckoutOrder) => {
   const options = {
     key: order.key, order_id: order.order_id, amount: order.amount, currency: order.currency || 'INR',
-    name: order.name || 'HostelOS', description: order.description || '', prefill: order.prefill || {},
+    name: order.name || APP_NAME, description: order.description || '', prefill: order.prefill || {},
     theme: { color: '#f07a14' },
   };
   const json = JSON.stringify(options).replace(/</g, '\\u003c');

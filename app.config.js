@@ -1,24 +1,34 @@
 
+const fs = require('fs');
+const path = require('path');
+
 const IS_PROD = process.env.APP_ENV === 'production';
+
+// Single source of the product name (the app reads it back through src/brand.ts).
+const APP_NAME = process.env.EXPO_PUBLIC_APP_NAME || 'GenStayX';
+
+// Keeps your own artwork when present, otherwise uses the bundled orange logo.
+const asset = (file, fallback) => (fs.existsSync(path.join(__dirname, file)) ? file : fallback);
 
 module.exports = {
   expo: {
-    name: 'HostelOS',
+    name: APP_NAME,
     slug: 'hostelos-mobile',
     scheme: 'hostelos',
     version: '1.0.0',
     orientation: 'portrait',
-    icon: './assets/icon.png',
+    icon: './assets/brand/app-icon.png',
     userInterfaceStyle: 'light',
 
     ios: {
       bundleIdentifier: 'com.genignite.hostelos',
+      icon: './assets/brand/app-icon.png',
       supportsTablet: true,
       infoPlist: {
         NSCameraUsageDescription:
-          'HostelOS uses the camera to scan QR passes at the gate and to capture student photos and ID proofs during admission.',
+          `${APP_NAME} uses the camera to scan QR passes at the gate and to capture student photos and ID proofs during admission.`,
         NSPhotoLibraryUsageDescription:
-          'HostelOS lets you choose a hostel logo or ID document image from your photos.',
+          `${APP_NAME} lets you choose a hostel logo or ID document image from your photos.`,
 
         ...(IS_PROD
           ? {}
@@ -33,7 +43,7 @@ module.exports = {
     android: {
       package: 'com.genignite.hostelos',
       adaptiveIcon: {
-        foregroundImage: './assets/adaptive-icon.png',
+        foregroundImage: asset('./assets/adaptive-icon.png', './assets/brand/adaptive-icon.png'),
         backgroundColor: '#f07a14',
       },
       permissions: ['CAMERA'],
@@ -45,7 +55,7 @@ module.exports = {
       [
         'expo-splash-screen',
         {
-          image: './assets/splash-icon.png',
+          image: asset('./assets/splash-icon.png', './assets/brand/splash-icon.png'),
           imageWidth: 200,
           backgroundColor: '#b9500a',
         },
@@ -55,15 +65,15 @@ module.exports = {
         'expo-camera',
         {
           cameraPermission:
-            'HostelOS uses the camera to scan QR passes at the gate and to capture student photos and ID proofs during admission.',
+            `${APP_NAME} uses the camera to scan QR passes at the gate and to capture student photos and ID proofs during admission.`,
         },
       ],
 
       [
         'expo-image-picker',
         {
-          photosPermission: 'HostelOS lets you choose a hostel logo or ID document image from your photos.',
-          cameraPermission: 'HostelOS uses the camera to capture student photos and ID proofs during admission.',
+          photosPermission: `${APP_NAME} lets you choose a hostel logo or ID document image from your photos.`,
+          cameraPermission: `${APP_NAME} uses the camera to capture student photos and ID proofs during admission.`,
         },
       ],
 

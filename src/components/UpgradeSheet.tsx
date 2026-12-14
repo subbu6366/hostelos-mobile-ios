@@ -10,6 +10,7 @@ import { colors } from '../theme';
 import { inr } from '../utils/currency';
 import { FEATURE_LABEL } from '../utils/rbac';
 import { Button, ErrorBanner, Icon, Sheet, Skeleton, Text } from './ui';
+import { APP_NAME } from '../brand';
 
 type PlanInfo = { plan: 'BASIC' | 'PREMIUM'; features: Record<string, boolean>; canUpgrade: boolean; upgrade: { basicPricePaise: number; premiumPricePaise: number; perPropertyPaise: number; propertyCount: number; totalPaise: number } };
 
@@ -69,7 +70,7 @@ export function UpgradeSheet() {
       <View style={{ flexDirection: 'row', gap: 12, backgroundColor: colors.spark[100], borderRadius: 16, padding: 14 }}>
         <Icon name={feature ? 'Lock' : 'Crown'} size={22} color={colors.spark[700]} />
         <View style={{ flex: 1 }}>
-          <Text variant="body" weight="bold">{feature ? `${FEATURE_LABEL[feature] || 'This feature'} is a Premium feature` : 'Unlock everything in HostelOS'}</Text>
+          <Text variant="body" weight="bold">{feature ? `${FEATURE_LABEL[feature] || 'This feature'} is a Premium feature` : `Unlock everything in ${APP_NAME}`}</Text>
           <Text variant="small" tone="muted">Upgrade any time. You only pay the difference for this billing cycle.</Text>
         </View>
       </View>

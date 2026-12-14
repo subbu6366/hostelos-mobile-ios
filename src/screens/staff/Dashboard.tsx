@@ -51,7 +51,7 @@ export default function Dashboard({ navigation }: any) {
   const quick = navFor(user?.role).slice(0, 6);
   return (
     <Screen title={`Good to see you, ${user?.name.split(' ')[0]}`} sub="Here’s how this property is doing right now." onRefresh={refresh} refreshing={refreshing}>
-      {!!brand.name && <BannerCarousel images={brand.images} name={brand.name} />}
+      {!!brand.name && <BannerCarousel key={brand.propertyId} images={brand.images} name={brand.name} sub={brand.organizationName || 'Your hostel'} />}
       <MetricCards items={m} />
       <Card style={{ alignItems: 'center', gap: 14 }}>
         <Ring pct={pct} />

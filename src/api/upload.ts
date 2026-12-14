@@ -2,11 +2,11 @@ import { api } from './client';
 import { DocKind, LocalFile, PendingDocs } from '../utils/files';
 
 /** Multipart upload of one file. "kind" is appended BEFORE the file because the server reads it while parsing the stream. */
-export async function uploadFile(path: string, file: LocalFile, fields: Record<string, string> = {}) {
+export async function uploadFile(path: string, file: LocalFile, fields: Record<string, string> = {}, headers: Record<string, string> = {}) {
   const fd = new FormData();
   Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
   fd.append('file', { uri: file.uri, name: file.name, type: file.type } as any);
-  await api.post(path, fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 90000, transformRequest: (d) => d });
+  await api.post(path, fd, { headers: { 'Content-Type': 'multipart/form-data', ...headers }, timeout: 90000, transformRequest: (d) => d });
 }
 
 export const uploadResidentDoc = (residentId: string, kind: DocKind, file: LocalFile) =>
