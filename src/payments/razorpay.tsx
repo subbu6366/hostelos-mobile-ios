@@ -48,7 +48,7 @@ const buildHtml = (order: CheckoutOrder) => {
 <script>
 var options = ${json};
 options.handler = function (r) { post({ type: 'success', payload: r }); };
-options.modal = { ondismiss: function () { post({ type: 'dismiss' }); }, escape: false, backdropclose: false };
+options.modal = { ondismiss: function () { post({ type: 'dismiss' }); }, escape: false, backdropclose: false, confirm_close: true };
 window.addEventListener('load', function () {
   try {
     if (!window.Razorpay) { post({ type: 'error', message: 'Razorpay Checkout did not load. Check your connection.' }); return; }

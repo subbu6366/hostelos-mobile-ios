@@ -25,7 +25,7 @@ export default function PlatformRequestsScreen({ navigation }: any) {
               {r.status === 'PAYMENT_VERIFIED' && <Button size="sm" title="Create organization & property" disabled={busy} onPress={() => void provision(r._id)} style={{ alignSelf: 'flex-start' }} />}
             </View>
           ))}
-          {!requests.length && empty('No onboarding requests yet.')}
+          {!requests.length && empty('No paid onboarding requests yet. Requests appear here only after the Razorpay payment is verified.')}
         </Card>
       ) : (
         <Card style={{ gap: 12 }}>
