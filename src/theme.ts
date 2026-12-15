@@ -1,9 +1,10 @@
-/** Two-colour system: BRAND (soft light orange; 400-500 for fills with dark text, 700-800 for orange text) + SPARK (blue, the complementary accent). Errors use DANGER (red). Everything else is neutral slate/white. */
+/** GenStayX logo theme. BRAND = logo blue (#228fea; 600 for filled buttons with white text, 400-500 for tinted fills with navy text, 700-800 for blue text on white). SPARK = logo cyan (#21c2f0) accent. SLATE is tinted toward the logo navy (#081130). Errors use DANGER (red). */
 export const colors = {
-  brand: { 50: '#fff7ef', 100: '#ffeadb', 200: '#fed3b0', 300: '#fbb57c', 400: '#f59a4d', 500: '#f07a14', 600: '#e86d0c', 700: '#c25306', 800: '#963f05', 900: '#7a3305', 950: '#431a05' },
-  spark: { 50: '#eff8ff', 100: '#dbeefe', 200: '#bfe0fd', 300: '#8ec9fb', 400: '#4fa9f4', 500: '#2b8de0', 600: '#1d72c2', 700: '#1a5c9f', 800: '#174a80', 900: '#153e68' },
+  brand: { 50: '#eef7ff', 100: '#d9edff', 200: '#b9dcff', 300: '#84c3fb', 400: '#4aa8f3', 500: '#228fea', 600: '#1779d3', 700: '#1361ab', 800: '#124e88', 900: '#123f6c', 950: '#081130' },
+  spark: { 50: '#ecfcff', 100: '#cdf5fd', 200: '#9eebfa', 300: '#66dcf5', 400: '#35d0f2', 500: '#21c2f0', 600: '#0a8db6', 700: '#0a7596', 800: '#0d5d78', 900: '#104c62' },
   danger: { 50: '#fef2f2', 100: '#fee2e2', 300: '#fca5a5', 500: '#ef4444', 700: '#b91c1c', 800: '#991b1b', 900: '#7f1d1d' },
-  slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' },
+  slate: { 50: '#f5f8fe', 100: '#eaf0fa', 200: '#dbe3f2', 300: '#bfcbe2', 400: '#8a9bbf', 500: '#5d6e95', 600: '#434f78', 700: '#2d3860', 800: '#172150', 900: '#081130' },
+  navy: '#081130',
   white: '#ffffff',
 };
 
@@ -24,15 +25,15 @@ export function fallbackToSystemFonts() {
 
 export const radius = { sm: 8, md: 12, lg: 16, xl: 24 };
 export const shadow = {
-  card: { shadowColor: '#0f172a', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  lift: { shadowColor: '#f07a14', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  card: { shadowColor: '#081130', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  lift: { shadowColor: '#228fea', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
 };
 
 /** Bed cell colours (signature visual of the product) */
 export const bedStyle: Record<string, { bg: string; fg: string; border?: string }> = {
-  available: { bg: '#ffeadb', fg: '#7a360a', border: '#f59a4d' },
-  occupied: { bg: '#f59a4d', fg: '#3b1a05' },
-  reserved: { bg: '#4fa9f4', fg: '#0f172a' },
-  blocked_maintenance: { bg: '#e2e8f0', fg: '#475569', border: '#94a3b8' },
-  inactive: { bg: '#f1f5f9', fg: '#94a3b8' },
+  available: { bg: '#d9edff', fg: '#123f6c', border: '#4aa8f3' },
+  occupied: { bg: '#228fea', fg: '#ffffff' },
+  reserved: { bg: '#35d0f2', fg: '#081130' },
+  blocked_maintenance: { bg: '#dbe3f2', fg: '#434f78', border: '#8a9bbf' },
+  inactive: { bg: '#eaf0fa', fg: '#8a9bbf' },
 };

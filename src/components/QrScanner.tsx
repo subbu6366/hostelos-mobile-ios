@@ -21,7 +21,7 @@ export function QrScanner({ active, onScan }: { active: boolean; onScan: (text: 
     );
   }
   return (
-    <View style={{ height: 340, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.slate[900], borderWidth: 4, borderColor: 'rgba(238,115,17,0.35)' }}>
+    <View style={{ height: 340, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.slate[900], borderWidth: 4, borderColor: 'rgba(33,194,240,0.45)' }}>
       {active ? (
         <CameraView
           style={{ flex: 1 }}

@@ -18,3 +18,8 @@
 
 ## Carousel per property
 - Each property has its own dashboard pictures; switching property switches the carousel.
+
+## GenStayX logo theme
+- `src/theme.ts` palette follows the logo: blue (brand), cyan (spark), navy-tinted slate. New `Logo`/`LogoMark`, navy auth header, navy tab bar.
+- New icon, adaptive icon (+ monochrome), splash and favicon in `assets/` and `assets/brand/`; `app.config.js` backgrounds set to #081130.
+- Technical IDs (slug, bundle id/package, scheme, EAS project id) are intentionally unchanged so store/EAS identity is preserved.

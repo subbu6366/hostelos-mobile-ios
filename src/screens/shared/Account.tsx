@@ -44,7 +44,7 @@ function HostelBranding() {
             <View key={im.id} style={{ width: '48%', flexGrow: 1, aspectRatio: 16 / 10, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.slate[100], borderWidth: 1, borderColor: colors.slate[200] }}>
               <Image source={{ uri: im.url }} accessibilityLabel={`Dashboard picture ${k + 1}`} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
               <Pressable disabled={busy} onPress={() => void remove(im.id)} hitSlop={8} accessibilityLabel={`Remove picture ${k + 1}`} style={{ position: 'absolute', right: 6, top: 6, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.danger[700], alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.6 : 1 }}><Icon name="Trash2" size={15} color="#fff" /></Pressable>
-              <View style={{ position: 'absolute', left: 6, bottom: 6, borderRadius: 10, backgroundColor: 'rgba(15,23,42,0.7)', paddingHorizontal: 8, paddingVertical: 2 }}><Text variant="tiny" weight="bold" style={{ color: '#fff' }}>{k + 1}</Text></View>
+              <View style={{ position: 'absolute', left: 6, bottom: 6, borderRadius: 10, backgroundColor: 'rgba(8,17,48,0.72)', paddingHorizontal: 8, paddingVertical: 2 }}><Text variant="tiny" weight="bold" style={{ color: '#fff' }}>{k + 1}</Text></View>
             </View>
           ))}
         </View>

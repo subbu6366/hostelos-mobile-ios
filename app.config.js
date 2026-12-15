@@ -7,7 +7,7 @@ const IS_PROD = process.env.APP_ENV === 'production';
 // Single source of the product name (the app reads it back through src/brand.ts).
 const APP_NAME = process.env.EXPO_PUBLIC_APP_NAME || 'GenStayX';
 
-// Keeps your own artwork when present, otherwise uses the bundled orange logo.
+// Keeps your own artwork when present, otherwise uses the bundled GenStayX logo.
 const asset = (file, fallback) => (fs.existsSync(path.join(__dirname, file)) ? file : fallback);
 
 module.exports = {
@@ -19,6 +19,7 @@ module.exports = {
     orientation: 'portrait',
     icon: './assets/brand/app-icon.png',
     userInterfaceStyle: 'light',
+    backgroundColor: '#081130',
 
     ios: {
       bundleIdentifier: 'com.genignite.hostelos',
@@ -44,9 +45,15 @@ module.exports = {
       package: 'com.genignite.hostelos',
       adaptiveIcon: {
         foregroundImage: asset('./assets/adaptive-icon.png', './assets/brand/adaptive-icon.png'),
-        backgroundColor: '#f07a14',
+        backgroundColor: '#081130',
+        monochromeImage: asset('./assets/adaptive-icon-monochrome.png', './assets/brand/adaptive-icon-monochrome.png'),
       },
       permissions: ['CAMERA'],
+    },
+
+    web: {
+      favicon: './assets/favicon.png',
+      backgroundColor: '#081130',
     },
 
     plugins: [
@@ -56,8 +63,8 @@ module.exports = {
         'expo-splash-screen',
         {
           image: asset('./assets/splash-icon.png', './assets/brand/splash-icon.png'),
-          imageWidth: 200,
-          backgroundColor: '#b9500a',
+          imageWidth: 240,
+          backgroundColor: '#081130',
         },
       ],
 

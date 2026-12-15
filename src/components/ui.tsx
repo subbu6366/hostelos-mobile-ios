@@ -59,7 +59,7 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', icon,
   const isDisabled = disabled || loading;
   const palette = {
     primary: { bg: colors.brand[600], fg: colors.white, border: colors.brand[600] },
-    spark: { bg: colors.spark[600], fg: colors.white, border: colors.spark[600] },
+    spark: { bg: colors.spark[700], fg: colors.white, border: colors.spark[700] },
     ghost: { bg: colors.white, fg: colors.brand[800], border: colors.slate[200] },
     danger: { bg: colors.white, fg: colors.danger[800], border: colors.danger[300] },
   }[variant];
@@ -295,7 +295,7 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAware style={{ justifyContent: 'flex-end' }}>
-        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(15,23,42,0.5)' }]} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8,17,48,0.55)' }]} onPress={onClose} accessibilityLabel="Close" />
         <SheetBody title={title} onClose={onClose} maxH={height - insets.top - 12} bottomInset={insets.bottom}>{children}</SheetBody>
         <Toaster />
       </KeyboardAware>

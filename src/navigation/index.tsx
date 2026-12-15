@@ -66,9 +66,9 @@ const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: c
 
 const tabOptions = (icons: Record<string, string>) => ({ route }: any) => ({
   headerShown: false,
-  tabBarActiveTintColor: colors.brand[800],
+  tabBarActiveTintColor: colors.spark[400],
   tabBarInactiveTintColor: colors.slate[400],
-  tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.slate[200] },
+  tabBarStyle: { backgroundColor: colors.slate[900], borderTopColor: colors.slate[800] },
   tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
   tabBarIcon: ({ color }: { color: string }) => <Icon name={icons[route.name]} size={22} color={color} />,
 });

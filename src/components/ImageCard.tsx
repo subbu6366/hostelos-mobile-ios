@@ -29,7 +29,7 @@ export function ImagePreviewModal({ open, onClose, source, alt = 'Preview', aspe
   const [loading, setLoading] = useState(true);
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
-      <Pressable accessibilityLabel="Close preview" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.85)', alignItems: 'center', justifyContent: 'center', paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12, paddingHorizontal: 12 }}>
+      <Pressable accessibilityLabel="Close preview" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(8,17,48,0.88)', alignItems: 'center', justifyContent: 'center', paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12, paddingHorizontal: 12 }}>
         <Pressable onPress={() => undefined} accessible={false} style={{ width: w }}>
           <View style={{ width: '100%', aspectRatio: ar, maxHeight: H * 0.8, borderRadius: radius.lg, backgroundColor: colors.white, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             {source && !failed

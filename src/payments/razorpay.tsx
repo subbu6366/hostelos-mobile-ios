@@ -37,11 +37,11 @@ const buildHtml = (order: CheckoutOrder) => {
   const options = {
     key: order.key, order_id: order.order_id, amount: order.amount, currency: order.currency || 'INR',
     name: order.name || APP_NAME, description: order.description || '', prefill: order.prefill || {},
-    theme: { color: '#f07a14' },
+    theme: { color: '#228fea' },
   };
   const json = JSON.stringify(options).replace(/</g, '\\u003c');
   return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<style>html,body{margin:0;height:100%;background:#f8fafc;font-family:-apple-system,Roboto,sans-serif;color:#334155}.w{display:flex;height:100%;align-items:center;justify-content:center}</style></head>
+<style>html,body{margin:0;height:100%;background:#f5f8fe;font-family:-apple-system,Roboto,sans-serif;color:#2d3860}.w{display:flex;height:100%;align-items:center;justify-content:center}</style></head>
 <body><div class="w">Opening secure payment…</div>
 <script>function post(m){window.ReactNativeWebView.postMessage(JSON.stringify(m));}</script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" onerror="post({type:'error',message:'Razorpay Checkout did not load. Check your connection.'})"></script>
