@@ -65,6 +65,13 @@ module.exports = {
           image: asset('./assets/splash-icon.png', './assets/brand/splash-icon.png'),
           imageWidth: 240,
           backgroundColor: '#081130',
+          // Android 12+ crops the splash icon to a circle, which cut the wordmark in half.
+          // The mark-only image fits inside that circle; iOS keeps the full logo.
+          android: {
+            image: asset('./assets/splash-icon-android.png', './assets/brand/splash-icon-android.png'),
+            imageWidth: 240,
+            backgroundColor: '#081130',
+          },
         },
       ],
 

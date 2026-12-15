@@ -27,11 +27,13 @@ export function Logo({ light = false, size = 32 }: { light?: boolean; size?: num
   const accent = APP_NAME.endsWith('X');
   const name = accent ? APP_NAME.slice(0, -1) : APP_NAME;
   const base = light ? colors.white : colors.slate[900];
+  // lineHeight must exceed fontSize, otherwise the descender of "y" is clipped ("GenStavX").
+  const type = { fontSize: size * 0.7, lineHeight: Math.round(size * 0.7 * 1.4) };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <LogoMark size={size} light={light} />
-      <Text variant="h2" style={{ color: base, fontSize: size * 0.7 }}>
-        {name}{accent ? <Text variant="h2" style={{ color: light ? colors.spark[400] : colors.spark[500], fontSize: size * 0.7 }}>X</Text> : null}
+      <Text variant="h2" style={{ color: base, ...type, paddingBottom: 2 }}>
+        {name}{accent ? <Text variant="h2" style={{ color: light ? colors.spark[400] : colors.spark[500], ...type }}>X</Text> : null}
       </Text>
     </View>
   );

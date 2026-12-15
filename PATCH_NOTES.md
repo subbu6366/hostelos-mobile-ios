@@ -23,3 +23,5 @@
 - `src/theme.ts` palette follows the logo: blue (brand), cyan (spark), navy-tinted slate. New `Logo`/`LogoMark`, navy auth header, navy tab bar.
 - New icon, adaptive icon (+ monochrome), splash and favicon in `assets/` and `assets/brand/`; `app.config.js` backgrounds set to #081130.
 - Technical IDs (slug, bundle id/package, scheme, EAS project id) are intentionally unchanged so store/EAS identity is preserved.
+- Fix: wordmark descender ("y") was clipped on the login screen (lineHeight < fontSize); Logo now sets its own lineHeight.
+- Fix: Android 12+ crops the splash icon to a circle, cutting the wordmark; Android now uses `splash-icon-android.png` (mark only), iOS keeps the full logo.
