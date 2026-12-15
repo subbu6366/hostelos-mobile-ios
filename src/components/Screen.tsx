@@ -4,7 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native';
 import { colors } from '../theme';
 import { useNotifications } from '../store/notifications';
-import { LogoMark } from './Logo';
+import { Logo, LogoMark } from './Logo';
 import { FormScroll, KeyboardAware } from './KeyboardAware';
 import { NotificationsSheet } from './NotificationsSheet';
 import { PropertySwitcher } from './PropertySwitcher';
@@ -23,7 +23,7 @@ export function AppBar({ bar }: { bar: Bar }) {
         <Pressable onPress={() => nav.goBack()} hitSlop={10} accessibilityLabel="Go back" style={{ padding: 6, borderRadius: 12, backgroundColor: colors.slate[100] }}>
           <Icon name="ChevronLeft" size={22} color={colors.brand[800]} />
         </Pressable>
-      ) : <LogoMark size={30} />}
+      ) : bar === 'resident' ? <Logo size={30} /> : <LogoMark size={30} />}
       {bar === 'staff' ? <PropertySwitcher /> : <View style={{ flex: 1 }} />}
       {bar !== 'plain' && (
         <Pressable onPress={() => setOpen(true)} hitSlop={10} accessibilityLabel="Notifications" style={{ padding: 8 }}>

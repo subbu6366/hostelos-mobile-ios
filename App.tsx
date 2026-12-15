@@ -7,6 +7,7 @@ import { Sora_600SemiBold, Sora_700Bold, Sora_800ExtraBold } from '@expo-google-
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
 import RootNavigator from './src/navigation';
 import { RazorpayHost } from './src/payments/razorpay';
+import { ConfirmHost } from './src/components/ui';
 import { bootstrap } from './src/boot';
 import { useAuth } from './src/store/auth';
 import { fallbackToSystemFonts } from './src/theme';
@@ -28,6 +29,7 @@ export default function App() {
       <StatusBar style="dark" />
       <RootNavigator />
       <RazorpayHost />
+      <ConfirmHost />
     </SafeAreaProvider>
   );
 }

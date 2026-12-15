@@ -106,9 +106,17 @@ export const statusBadge = (s: string) => {
 };
 
 export function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
+  // The line box equals the circle and font padding is off, so the initial sits in the exact middle on Android and iOS
+  // (a line height smaller than the font size used to clip and push the letter off-centre).
+  const fs = Math.round(size * 0.46);
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.brand[400], alignItems: 'center', justifyContent: 'center' }}>
-      <Text variant="h3" style={{ color: colors.slate[900], fontSize: size * 0.45 }}>{name?.[0]?.toUpperCase() || '?'}</Text>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.brand[400], alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <RNText
+        allowFontScaling={false}
+        style={{ fontFamily: fonts.displaySm, fontWeight: fonts.displaySm ? undefined : '700', fontSize: fs, lineHeight: size, height: size, width: size, textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false, color: colors.slate[900] }}
+      >
+        {name?.trim()?.[0]?.toUpperCase() || '?'}
+      </RNText>
     </View>
   );
 }
@@ -345,14 +353,49 @@ export function PromptSheet({ open, title, label, placeholder, confirmLabel = 'C
   );
 }
 
-/** Replacement for window.confirm */
+/** Replacement for window.confirm. iOS uses the native alert; Android uses ConfirmHost (same look as the iOS alert). */
 export const confirmAction = (title: string, message: string, confirmText = 'Confirm') =>
   new Promise<boolean>((resolve) => {
-    Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-      { text: confirmText, style: 'destructive', onPress: () => resolve(true) },
-    ], { cancelable: true, onDismiss: () => resolve(false) });
+    if (Platform.OS === 'ios') {
+      Alert.alert(title, message, [
+        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+        { text: confirmText, style: 'destructive', onPress: () => resolve(true) },
+      ], { cancelable: true, onDismiss: () => resolve(false) });
+      return;
+    }
+    useUI.getState().openDialog({ title, message, confirmText, resolve });
   });
+
+/** Android confirm dialog styled like the iOS alert: centred card, title + message, two full-width buttons split by hairlines. Mounted once in App.tsx. */
+export function ConfirmHost() {
+  const dialog = useUI((s) => s.dialog);
+  const close = useUI((s) => s.closeDialog);
+  const { width } = useWindowDimensions();
+  if (Platform.OS === 'ios') return null;
+  const w = Math.min(width - 56, 320);
+  const line = colors.slate[200];
+  return (
+    <Modal visible={!!dialog} transparent animationType="fade" onRequestClose={() => close(false)} statusBarTranslucent>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,17,48,0.5)', padding: 28 }}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => close(false)} accessibilityLabel="Dismiss" />
+        <View accessibilityViewIsModal style={{ width: w, backgroundColor: colors.white, borderRadius: 18, overflow: 'hidden' }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: 20, gap: 6, alignItems: 'center' }}>
+            <Text variant="h3" style={{ textAlign: 'center' }}>{dialog?.title}</Text>
+            <Text variant="small" tone="muted" style={{ textAlign: 'center' }}>{dialog?.message}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: line }}>
+            <Pressable onPress={() => close(false)} android_ripple={{ color: colors.slate[100] }} accessibilityRole="button" style={{ flex: 1, paddingVertical: 14, alignItems: 'center', borderRightWidth: 1, borderRightColor: line }}>
+              <Text variant="body" weight="semibold" style={{ color: colors.brand[700] }}>Cancel</Text>
+            </Pressable>
+            <Pressable onPress={() => close(true)} android_ripple={{ color: colors.danger[100] }} accessibilityRole="button" style={{ flex: 1, paddingVertical: 14, alignItems: 'center' }}>
+              <Text variant="body" weight="bold" style={{ color: colors.danger[700] }}>{dialog?.confirmText}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
 
 /* ───────────── Toasts ───────────── */
 export function Toaster() {

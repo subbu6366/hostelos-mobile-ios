@@ -36,7 +36,7 @@ export function BannerCarousel({ images, name, sub = 'Your hostel', bleed = 16 }
           {images.map((im, k) => <Image key={im.id} source={{ uri: im.url }} accessibilityLabel={`${name} picture ${k + 1} of ${n}`} resizeMode="cover" style={{ width: w, height: h }} />)}
         </ScrollView>
       ) : (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text variant="display" style={{ color: 'rgba(255,255,255,0.65)', fontSize: 64, lineHeight: 72 }}>{(name || 'H')[0]}</Text></View>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text variant="display" style={{ color: 'rgba(255,255,255,0.65)', fontSize: 64, lineHeight: 72, textAlign: 'center', includeFontPadding: false }}>{(name || 'H')[0]}</Text></View>
       )}
       <View pointerEvents="none" style={{ position: 'absolute', left: bleed, right: bleed, bottom: 12, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
         <View style={{ flex: 1 }}>

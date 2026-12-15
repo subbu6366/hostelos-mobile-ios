@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { View } from 'react-native';
 import { api, errMsg } from '../../api/client';
@@ -12,21 +12,29 @@ export default function Scanner() {
   const [on, setOn] = useState(false);
   const [dir, setDir] = useState<'IN' | 'OUT'>('IN');
   const [log, setLog] = useState<{ ok: boolean; text: string; at: Date }[]>([]);
+  const busy = useRef(false);
+  const seen = useRef<Set<string>>(new Set()); // a pass is single-use: never submit the same QR twice in one camera session
+  const toggle = () => { if (!on) seen.current.clear(); setOn(!on); };
   const onScan = async (token: string) => {
+    if (busy.current || seen.current.has(token)) return;
+    busy.current = true; seen.current.add(token);
     try {
       const { data } = await api.post('/ops/scan', { token, direction: dir });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setLog((l) => [{ ok: true, text: `${data.name} · ${data.kind === 'VISITOR' ? 'visitor' : 'resident'} ${data.direction === 'IN' ? 'in' : 'out'}`, at: new Date() }, ...l].slice(0, 12));
     } catch (ex: any) {
+      if (!ex?.response) seen.current.delete(token); // network failure: allow a retry of the same pass
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
       setLog((l) => [{ ok: false, text: ex?.response?.data?.error || errMsg(ex), at: new Date() }, ...l].slice(0, 12));
+    } finally {
+      setTimeout(() => { busy.current = false; }, 1500); // short cool-down before the next student's pass
     }
   };
   return (
     <Screen title="Gate scanner" sub="Use the phone camera to scan resident and visitor passes.">
       <QrScanner active={on} onScan={(t) => void onScan(t)} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <Button icon="ScanLine" variant={on ? 'ghost' : 'primary'} title={on ? 'Stop camera' : 'Start camera'} onPress={() => setOn(!on)} />
+        <Button icon="ScanLine" variant={on ? 'ghost' : 'primary'} title={on ? 'Stop camera' : 'Start camera'} onPress={toggle} />
         <Segmented options={[{ value: 'IN', label: 'Entering' }, { value: 'OUT', label: 'Leaving' }]} value={dir} onChange={setDir} />
       </View>
       <Card style={{ gap: 10 }}>
